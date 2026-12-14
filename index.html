@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารจัดการร้านบัวแบ้ | โรงเรียนท่าบ่อ</title>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ปรับขนาดตัวอักษรพื้นฐานให้เล็กลงกว่าปกติเท่าตัวตามข้อกำหนด */
+        html {
+            font-size: 12px;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Interactive Motion & Smooth Transitions */
+        .sidebar-transition {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .content-transition {
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Sidebar (fixed เสมอ ห้ามใส่ md:relative เพื่อป้องกันช่องว่างที่ไม่ต้องการบน Desktop) -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 -translate-x-full md:translate-x-0 sidebar-transition bg-gradient-to-b from-indigo-900 via-purple-900 to-pink-900 text-white shadow-xl flex flex-col justify-between overflow-x-hidden">
+        <div>
+            <!-- Logo & System Name -->
+            <div class="p-4 border-b border-white/10 flex flex-col items-center justify-center text-center">
+                <div id="logoContainer" class="w-16 h-16 bg-white/15 rounded-2xl p-2 flex items-center justify-center shadow-inner transition-all duration-300">
+                    <img id="sidebarLogo" src="https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcAgIkANUrdFZ4XhMYb5osEK1xCik8vmaP9D1HbWtEUXU0aq_oAZfoTsmJ-71sNfoQ7vVlU4BoURK7yGxR15nb0Faytd8KnKM1bU9-oS6yWXnZSoxyLM0Rx4SJnagmdnxf0VQ19GM4Uz5uTiIrTsaR-0BJhibSyaFvzABuSIDX49B_080tAl30R5sR7TI901DV5uD4RToAxZWeYyFI1uDJQAuR26Qz3rmStPfjQZ2w=w1280" alt="โลโก้ร้านบัวแบ้" class="w-full h-full object-contain">
+                </div>
+                <div id="systemTitleBox" class="mt-2.5 transition-all duration-300">
+                    <h1 class="text-base font-bold tracking-wide text-white">ร้านบัวแบ้</h1>
+                    <p class="text-[10px] text-purple-200">โรงเรียนท่าบ่อ</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (1 ไอคอน ต่อ 1 เมนูหลักเท่านั้น) -->
+            <nav class="mt-4 px-2.5 space-y-1.5">
+                <button onclick="navigate('dashboard')" data-page="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-white/15 hover:text-white transition-all duration-200 group">
+                    <span class="material-icons nav-icon text-xl transition-transform duration-200 group-hover:scale-110">dashboard</span>
+                    <span class="nav-text font-medium whitespace-nowrap">แดชบอร์ด</span>
+                </button>
+
+                <button onclick="navigate('products')" data-page="products" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-white/15 hover:text-white transition-all duration-200 group">
+                    <span class="material-icons nav-icon text-xl transition-transform duration-200 group-hover:scale-110">inventory_2</span>
+                    <span class="nav-text font-medium whitespace-nowrap">จัดการสินค้าและสต็อก</span>
+                </button>
+
+                <button onclick="navigate('admin')" data-page="admin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-white/15 hover:text-white transition-all duration-200 group">
+                    <span class="material-icons nav-icon text-xl transition-transform duration-200 group-hover:scale-110">admin_panel_settings</span>
+                    <span class="nav-text font-medium whitespace-nowrap">บันทึกข้อมูลผู้ดูแลระบบ</span>
+                </button>
+
+                <button onclick="navigate('staff')" data-page="staff" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-white/15 hover:text-white transition-all duration-200 group">
+                    <span class="material-icons nav-icon text-xl transition-transform duration-200 group-hover:scale-110">badge</span>
+                    <span class="nav-text font-medium whitespace-nowrap">บันทึกข้อมูลครู/ผู้ดูแล</span>
+                </button>
+
+                <button onclick="navigate('evaluation')" data-page="evaluation" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-white/15 hover:text-white transition-all duration-200 group">
+                    <span class="material-icons nav-icon text-xl transition-transform duration-200 group-hover:scale-110">rate_review</span>
+                    <span class="nav-text font-medium whitespace-nowrap">บันทึกข้อมูลการประเมิน</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom Info -->
+        <div id="sidebarFooterInfo" class="p-3 m-2.5 rounded-xl bg-white/10 text-center text-[10px] text-purple-200">
+            <p class="font-medium text-white">Bua Bae POS & Stock</p>
+            <p class="mt-0.5">เวอร์ชัน 2.0 (Cloud Sync)</p>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper (ใช้ md:ml-64 เพื่อเว้นระยะชิดขอบ Sidebar พอดี) -->
+    <div id="mainWrapper" class="md:ml-64 min-h-screen flex flex-col content-transition">
+        
+        <!-- Top bar -->
+        <header class="sticky top-0 z-20 bg-gradient-to-r from-indigo-800 via-purple-800 to-pink-800 text-white shadow-md px-4 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Hamburger Icon -->
+                <button onclick="handleSidebarToggle()" class="p-1.5 rounded-lg hover:bg-white/15 active:scale-95 transition-all flex items-center justify-center" title="เปิด/ปิดแถบเมนู">
+                    <span class="material-icons text-xl">menu</span>
+                </button>
+                <div>
+                    <h2 id="pageTitle" class="text-sm font-semibold tracking-wide">แดชบอร์ดภาพรวมระบบ</h2>
+                    <p class="text-[10px] text-purple-200 hidden sm:block">ระบบบริหารจัดการร้านบัวแบ้ กลุ่มบริหารวิชาการ</p>
+                </div>
+            </div>
+
+            <!-- User Profile Dropdown -->
+            <div class="relative">
+                <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full transition-all">
+                    <span class="material-icons text-lg text-pink-200">account_circle</span>
+                    <span id="topUserName" class="font-medium hidden sm:inline">ผู้ดูแลระบบ ร้านบัวแบ้</span>
+                    <span class="material-icons text-sm">expand_more</span>
+                </button>
+                <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 text-slate-700 z-50 fade-in">
+                    <button onclick="openEditProfileModal()" class="w-full px-3.5 py-2 text-left hover:bg-purple-50 hover:text-purple-700 flex items-center gap-2 transition-colors">
+                        <span class="material-icons text-base text-purple-600">manage_accounts</span>
+                        <span>แก้ไขโปรไฟล์</span>
+                    </button>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <button onclick="handleLogout()" class="w-full px-3.5 py-2 text-left hover:bg-rose-50 hover:text-rose-600 flex items-center gap-2 transition-colors">
+                        <span class="material-icons text-base text-rose-500">logout</span>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 p-4 md:p-6">
+            
+            <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+            <section id="page-dashboard" class="page-section space-y-5 fade-in">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 hover:shadow-md transition-all flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 font-medium">ยอดขายรวมเดือนนี้</p>
+                            <h3 class="text-xl font-bold text-indigo-700 mt-1">฿48,950.00</h3>
+                            <span class="inline-flex items-center text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">trending_up</span> +14.5% จากเดือนก่อน
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">payments</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 hover:shadow-md transition-all flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 font-medium">รายการสินค้าในสต็อก</p>
+                            <h3 id="dashTotalProducts" class="text-xl font-bold text-purple-700 mt-1">20 รายการ</h3>
+                            <span class="inline-flex items-center text-[10px] text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">check_circle</span> พร้อมจำหน่ายทั้งหมด
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">inventory</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 hover:shadow-md transition-all flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 font-medium">ครูและผู้ดูแลร้าน</p>
+                            <h3 class="text-xl font-bold text-pink-700 mt-1">12 ท่าน</h3>
+                            <span class="inline-flex items-center text-[10px] text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">groups</span> ปฏิบัติหน้าที่ตามเวร
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">supervisor_account</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 hover:shadow-md transition-all flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 font-medium">คะแนนประเมินร้านค้า</p>
+                            <h3 class="text-xl font-bold text-amber-600 mt-1">4.85 / 5.00</h3>
+                            <span class="inline-flex items-center text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">star</span> ระดับดีเยี่ยม (142 ครั้ง)
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center">
+                            <span class="material-icons text-2xl">thumb_up</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section (ครอบ canvas ด้วย div ความสูงตายตัว h-72 เพื่อป้องกันกราฟยืด) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-xs border border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">สถิติยอดขายรายเดือน ร้านบัวแบ้ (ปี 2569)</h4>
+                                <p class="text-slate-400 text-[11px]">เปรียบเทียบรายรับจากการจำหน่ายสินค้าและเครื่องดื่ม</p>
+                            </div>
+                            <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-medium">หน่วย: บาท</span>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="salesBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100">
+                        <div class="mb-3">
+                            <h4 class="font-bold text-slate-800 text-sm">สัดส่วนหมวดหมู่สินค้าขายดี</h4>
+                            <p class="text-slate-400 text-[11px]">แบ่งตามประเภทสินค้าในร้านบัวแบ้</p>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="categoryDoughnutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100">
+                    <h4 class="font-bold text-slate-800 text-sm mb-3">รายการเคลื่อนไหวล่าสุด</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                            <span class="material-icons text-indigo-600 bg-indigo-100 p-2 rounded-lg">add_shopping_cart</span>
+                            <div>
+                                <p class="font-semibold text-slate-800">เบิกสินค้าเข้าสต็อกใหม่</p>
+                                <p class="text-slate-500">สมุดปกอ่อนโรงเรียนท่าบ่อ +100 เล่ม</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                            <span class="material-icons text-purple-600 bg-purple-100 p-2 rounded-lg">cloud_done</span>
+                            <div>
+                                <p class="font-semibold text-slate-800">เชื่อมต่อระบบ Google Sheets</p>
+                                <p class="text-slate-500">พร้อมรับส่งข้อมูลแบบ JSONP อัตโนมัติ</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                            <span class="material-icons text-pink-600 bg-pink-100 p-2 rounded-lg">star_rate</span>
+                            <div>
+                                <p class="font-semibold text-slate-800">ผลประเมินความพึงพอใจล่าสุด</p>
+                                <p class="text-slate-500">ได้รับคะแนน 5/5 ด้านความสะอาดและบริการ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 2: DATATABLES (PRODUCTS) ==================== -->
+            <section id="page-products" class="page-section hidden space-y-4 fade-in">
+                <div class="bg-white rounded-2xl p-4 md:p-5 shadow-xs border border-slate-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">จัดการรายการสินค้าและสต็อกร้านบัวแบ้</h3>
+                            <p class="text-slate-500">คลิกที่หัวคอลัมน์เพื่อเรียงลำดับข้อมูล หรือใช้ช่องค้นหาเพื่อกรองรายการ</p>
+                        </div>
+                        <button onclick="openProductModal()" class="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95">
+                            <span class="material-icons text-base">add_circle</span>
+                            <span>เพิ่มสินค้าใหม่</span>
+                        </button>
+                    </div>
+
+                    <!-- Search & Controls -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2 text-slate-600">
+                            <span>แสดง</span>
+                            <span class="px-2.5 py-1 bg-slate-100 rounded-lg font-semibold text-slate-800">10</span>
+                            <span>รายการต่อหน้า</span>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <span class="material-icons text-slate-400 text-base absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                            <input type="text" id="tableSearchInput" onkeyup="handleTableSearch()" placeholder="ค้นหารหัส, ชื่อสินค้า, หมวดหมู่..." class="w-full pl-9 pr-3 py-1.5 bg-white text-slate-800 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 select-none">
+                                    <th onclick="sortTable('code')" class="py-2.5 px-3 font-semibold cursor-pointer hover:bg-slate-200/70 transition-colors">
+                                        <div class="flex items-center gap-1">รหัสสินค้า <span class="material-icons text-xs text-slate-400">swap_vert</span></div>
+                                    </th>
+                                    <th onclick="sortTable('name')" class="py-2.5 px-3 font-semibold cursor-pointer hover:bg-slate-200/70 transition-colors">
+                                        <div class="flex items-center gap-1">ชื่อสินค้า <span class="material-icons text-xs text-slate-400">swap_vert</span></div>
+                                    </th>
+                                    <th onclick="sortTable('category')" class="py-2.5 px-3 font-semibold cursor-pointer hover:bg-slate-200/70 transition-colors">
+                                        <div class="flex items-center gap-1">หมวดหมู่ <span class="material-icons text-xs text-slate-400">swap_vert</span></div>
+                                    </th>
+                                    <th onclick="sortTable('price')" class="py-2.5 px-3 font-semibold cursor-pointer hover:bg-slate-200/70 transition-colors">
+                                        <div class="flex items-center gap-1">ราคา (บาท) <span class="material-icons text-xs text-slate-400">swap_vert</span></div>
+                                    </th>
+                                    <th onclick="sortTable('stock')" class="py-2.5 px-3 font-semibold cursor-pointer hover:bg-slate-200/70 transition-colors">
+                                        <div class="flex items-center gap-1">คงเหลือ <span class="material-icons text-xs text-slate-400">swap_vert</span></div>
+                                    </th>
+                                    <th class="py-2.5 px-3 font-semibold text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody" class="divide-y divide-slate-100 bg-white text-slate-700">
+                                <!-- Rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination & Info -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 text-slate-600">
+                        <div id="tableEntriesInfo">Showing 1 to 10 of 20 entries</div>
+                        <div id="tablePagination" class="flex items-center gap-1">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 3: ADMIN FORM ==================== -->
+            <section id="page-admin" class="page-section hidden fade-in">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-700 to-purple-700 px-5 py-4 text-white flex items-center gap-3">
+                        <span class="material-icons text-2xl bg-white/15 p-2 rounded-xl">admin_panel_settings</span>
+                        <div>
+                            <h3 class="text-base font-bold">แบบฟอร์มบันทึกข้อมูลผู้ดูแลระบบ (Admin)</h3>
+                            <p class="text-purple-100 text-[11px]">ส่งข้อมูลตรงเข้าสู่ Google Sheets ผ่านระบบ JSONP</p>
+                        </div>
+                    </div>
+
+                    <form id="adminForm" onsubmit="submitFormToSheets(event, 'admin')" class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">รหัสแอดมิน (Admin ID) <span class="text-rose-500">*</span></label>
+                                <input type="text" name="adminId" required value="ADM-001" placeholder="เช่น ADM-001" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+                                <input type="text" name="fullName" required value="นายธนากร รักเรียน" placeholder="ระบุชื่อและนามสกุล" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">ตำแหน่ง <span class="text-rose-500">*</span></label>
+                                <input type="text" name="position" required value="หัวหน้างานร้านค้าสวัสดิการ" placeholder="ระบุตำแหน่งงาน" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">สิทธิ์การใช้งาน <span class="text-rose-500">*</span></label>
+                                <select name="role" required class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="Super Admin">Super Admin (จัดการได้ทั้งหมด)</option>
+                                    <option value="Stock Manager">Stock Manager (จัดการสต็อกสินค้า)</option>
+                                    <option value="Cashier Admin">Cashier Admin (ดูแลการขายและบัญชี)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">ล้างข้อมูล</button>
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium shadow-xs transition-all active:scale-95">
+                                <span class="material-icons text-base">cloud_upload</span>
+                                <span>บันทึกข้อมูลผู้ดูแลระบบ</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 4: STAFF / TEACHER FORM ==================== -->
+            <section id="page-staff" class="page-section hidden fade-in">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-purple-700 to-pink-700 px-5 py-4 text-white flex items-center gap-3">
+                        <span class="material-icons text-2xl bg-white/15 p-2 rounded-xl">badge</span>
+                        <div>
+                            <h3 class="text-base font-bold">แบบฟอร์มบันทึกข้อมูลครู / ผู้ดูแลร้านบัวแบ้</h3>
+                            <p class="text-pink-100 text-[11px]">จัดเก็บข้อมูลบุคลากรผู้รับผิดชอบลงใน Google Sheets</p>
+                        </div>
+                    </div>
+
+                    <form id="staffForm" onsubmit="submitFormToSheets(event, 'staff')" class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">รหัสประจำตัวครู/บุคลากร <span class="text-rose-500">*</span></label>
+                                <input type="text" name="teacherId" required value="TCH-256901" placeholder="เช่น TCH-256901" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+                                <input type="text" name="teacherName" required value="นางสาวสุภาพร ใจดี" placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">กลุ่มสาระการเรียนรู้ / แผนก <span class="text-rose-500">*</span></label>
+                                <select name="department" required class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                    <option value="กลุ่มบริหารวิชาการ">กลุ่มบริหารวิชาการ</option>
+                                    <option value="กลุ่มสาระฯ คณิตศาสตร์">กลุ่มสาระฯ คณิตศาสตร์</option>
+                                    <option value="กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี">กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี</option>
+                                    <option value="กลุ่มสาระฯ ภาษาไทย">กลุ่มสาระฯ ภาษาไทย</option>
+                                    <option value="กลุ่มสาระฯ ภาษาต่างประเทศ">กลุ่มสาระฯ ภาษาต่างประเทศ</option>
+                                    <option value="กลุ่มสาระฯ การงานอาชีพ">กลุ่มสาระฯ การงานอาชีพ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-rose-500">*</span></label>
+                                <input type="tel" name="phone" required value="089-123-4567" placeholder="เช่น 089-123-4567" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">ล้างข้อมูล</button>
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium shadow-xs transition-all active:scale-95">
+                                <span class="material-icons text-base">save</span>
+                                <span>บันทึกข้อมูลครู/ผู้ดูแล</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 5: EVALUATION FORM ==================== -->
+            <section id="page-evaluation" class="page-section hidden fade-in">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-pink-700 to-rose-600 px-5 py-4 text-white flex items-center gap-3">
+                        <span class="material-icons text-2xl bg-white/15 p-2 rounded-xl">rate_review</span>
+                        <div>
+                            <h3 class="text-base font-bold">แบบฟอร์มบันทึกข้อมูลการประเมินร้านบัวแบ้</h3>
+                            <p class="text-rose-100 text-[11px]">ประเมินคุณภาพสินค้า การให้บริการ และความสะอาดของร้านค้า</p>
+                        </div>
+                    </div>
+
+                    <form id="evaluationForm" onsubmit="submitFormToSheets(event, 'evaluation')" class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">ชื่อผู้ประเมิน (นักเรียน/ครู/บุคลากร) <span class="text-rose-500">*</span></label>
+                                <input type="text" name="evaluatorName" required value="ด.ญ.ปณิดา สดใส" placeholder="ระบุชื่อผู้ประเมิน" class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">หัวข้อการประเมินร้านบัวแบ้ <span class="text-rose-500">*</span></label>
+                                <select name="topic" required class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                                    <option value="คุณภาพและความหลากหลายของสินค้า">คุณภาพและความหลากหลายของสินค้า</option>
+                                    <option value="ความสะอาดและความเป็นระเบียบภายในร้าน">ความสะอาดและความเป็นระเบียบภายในร้าน</option>
+                                    <option value="ความรวดเร็วและอัธยาศัยในการให้บริการ">ความรวดเร็วและอัธยาศัยในการให้บริการ</option>
+                                    <option value="ความเหมาะสมของราคาสินค้า">ความเหมาะสมของราคาสินค้า</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1.5">ระดับคะแนนความพึงพอใจ (1 - 5 คะแนน) <span class="text-rose-500">*</span></label>
+                            <div class="grid grid-cols-5 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="score" value="1" class="peer sr-only">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 font-semibold transition-all">1 (ปรับปรุง)</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="score" value="2" class="peer sr-only">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 peer-checked:bg-orange-500 peer-checked:text-white peer-checked:border-orange-500 font-semibold transition-all">2 (พอใช้)</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="score" value="3" class="peer sr-only">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 font-semibold transition-all">3 (ปานกลาง)</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="score" value="4" class="peer sr-only">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 font-semibold transition-all">4 (ดี)</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="score" value="5" checked class="peer sr-only">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 font-semibold transition-all">5 (ดีเยี่ยม)</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">ข้อเสนอแนะเพิ่มเติม</label>
+                            <textarea name="comment" rows="3" placeholder="พิมพ์ข้อเสนอแนะเพื่อพัฒนาร้านบัวแบ้..." class="w-full px-3.5 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">สินค้ามีคุณภาพ ราคาประหยัด อยากให้เพิ่มเครื่องเขียนและสมุดลายโรงเรียนท่าบ่อมากขึ้นครับ/ค่ะ</textarea>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">ล้างข้อมูล</button>
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-medium shadow-xs transition-all active:scale-95">
+                                <span class="material-icons text-base">send</span>
+                                <span>ส่งผลการประเมิน</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-3 px-6 text-center text-slate-500">
+            © 2026 ระบบบริหารจัดการร้านบัวแบ้ กลุ่มบริหารวิชาการ โรงเรียนท่าบ่อ
+        </footer>
+    </div>
+
+    <!-- ==================== TAILWIND MODAL (ADD/EDIT PRODUCT) ==================== -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-indigo-700 to-purple-700 px-5 py-3.5 text-white flex items-center justify-between">
+                <h3 id="productModalTitle" class="font-bold text-sm">เพิ่มข้อมูลสินค้าใหม่</h3>
+                <button onclick="closeProductModal()" class="text-white/80 hover:text-white flex items-center">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+            <form id="productModalForm" onsubmit="saveProduct(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="editProductIndex" value="-1">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">รหัสสินค้า <span class="text-rose-500">*</span></label>
+                    <input type="text" id="prodCode" required placeholder="เช่น BB-021" class="w-full px-3 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">ชื่อสินค้า <span class="text-rose-500">*</span></label>
+                    <input type="text" id="prodName" required placeholder="ระบุชื่อสินค้า" class="w-full px-3 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">หมวดหมู่ <span class="text-rose-500">*</span></label>
+                    <select id="prodCategory" required class="w-full px-3 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="เครื่องเขียน">เครื่องเขียน</option>
+                        <option value="สมุดและหนังสือ">สมุดและหนังสือ</option>
+                        <option value="เครื่องดื่มและขนม">เครื่องดื่มและขนม</option>
+                        <option value="ของใช้ทั่วไป">ของใช้ทั่วไป</option>
+                        <option value="เครื่องแบบนักเรียน">เครื่องแบบนักเรียน</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">ราคาขาย (บาท) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="prodPrice" required min="1" step="0.5" placeholder="0.00" class="w-full px-3 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">จำนวนคงเหลือ <span class="text-rose-500">*</span></label>
+                        <input type="number" id="prodStock" required min="0" placeholder="0" class="w-full px-3 py-2 bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium shadow-xs">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ตั้งค่าการเชื่อมต่อ Google Apps Script และ Google Sheets (แก้ไขค่าที่นี่)
+        // =========================================================================
+        const APPS_SCRIPT_URL = "ระบุ_URL_ของ_APP_SCRIPT_ที่นี่";
+        const SHEET_ID = "ระบุ_SHEET_ID_ที่นี่";
+
+        // =========================================================================
+        // 2. ข้อมูลตัวอย่างสินค้าในร้านบัวแบ้ (20 รายการ)
+        // =========================================================================
+        let productsData = [
+            { code: "BB-001", name: "สมุดปกอ่อน ตราโรงเรียนท่าบ่อ (40 แผ่น)", category: "สมุดและหนังสือ", price: 12, stock: 150 },
+            { code: "BB-002", name: "สมุดปกแข็ง ตราโรงเรียนท่าบ่อ (80 แผ่น)", category: "สมุดและหนังสือ", price: 25, stock: 95 },
+            { code: "BB-003", name: "ปากกาลูกลื่นสีน้ำเงิน 0.5 มม.", category: "เครื่องเขียน", price: 10, stock: 240 },
+            { code: "BB-004", name: "ปากกาลูกลื่นสีแดง 0.5 มม.", category: "เครื่องเขียน", price: 10, stock: 180 },
+            { code: "BB-005", name: "ดินสอไม้ 2B เหลาพร้อมใช้", category: "เครื่องเขียน", price: 7, stock: 300 },
+            { code: "BB-006", name: "ยางลบดินสอไร้ฝุ่น ก้อนเล็ก", category: "เครื่องเขียน", price: 5, stock: 210 },
+            { code: "BB-007", name: "ไม้บรรทัดพลาสติกใส 12 นิ้ว", category: "เครื่องเขียน", price: 12, stock: 120 },
+            { code: "BB-008", name: "น้ำดื่มสะอาด ตราบัวแบ้ (600 มล.)", category: "เครื่องดื่มและขนม", price: 7, stock: 420 },
+            { code: "BB-009", name: "นมยูเอชที รสจืด (225 มล.)", category: "เครื่องดื่มและขนม", price: 13, stock: 160 },
+            { code: "BB-010", name: "ขนมปังกรอบไส้ครีม", category: "เครื่องดื่มและขนม", price: 10, stock: 85 },
+            { code: "BB-011", name: "แฟ้มซองพลาสติกใส A4", category: "เครื่องเขียน", price: 15, stock: 140 },
+            { code: "BB-012", name: "กระดาษรายงานมีเส้น (แพ็ค 50 แผ่น)", category: "สมุดและหนังสือ", price: 20, stock: 75 },
+            { code: "BB-013", name: "เข็มกลัดตราสัญลักษณ์โรงเรียนท่าบ่อ", category: "เครื่องแบบนักเรียน", price: 35, stock: 60 },
+            { code: "BB-014", name: "เนคไทนักเรียนมัธยมปลาย", category: "เครื่องแบบนักเรียน", price: 65, stock: 45 },
+            { code: "BB-015", name: "ถุงเท้านักเรียนสีขาวพื้นเทา (คู่)", category: "เครื่องแบบนักเรียน", price: 30, stock: 110 },
+            { code: "BB-016", name: "ลิควิดเปเปอร์ ชนิดหัวเหล็ก", category: "เครื่องเขียน", price: 28, stock: 90 },
+            { code: "BB-017", name: "ปากกาเน้นข้อความ สีพาสเทล", category: "เครื่องเขียน", price: 18, stock: 130 },
+            { code: "BB-018", name: "กระดาษโน้ตกาวในตัว (Post-it)", category: "เครื่องเขียน", price: 22, stock: 80 },
+            { code: "BB-019", name: "หน้ากากอนามัยทางการแพทย์ (ซอง 5 ชิ้น)", category: "ของใช้ทั่วไป", price: 15, stock: 200 },
+            { code: "BB-020", name: "ทิชชู่พกพาห่อเล็ก", category: "ของใช้ทั่วไป", price: 8, stock: 175 }
+        ];
+
+        let filteredProducts = [...productsData];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let sortColumn = null;
+        let sortAsc = true;
+
+        // =========================================================================
+        // 3. การควบคุม Sidebar (ยุบ/ขยาย Desktop และเปิด/ปิด Mobile)
+        // =========================================================================
+        let isSidebarCollapsed = false;
+
+        function handleSidebarToggle() {
+            if (window.innerWidth < 768) {
+                toggleMobileSidebar();
+            } else {
+                toggleDesktopSidebar();
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleDesktopSidebar() {
+            isSidebarCollapsed = !isSidebarCollapsed;
+            const sidebar = document.getElementById('sidebar');
+            const mainWrapper = document.getElementById('mainWrapper');
+            const logoContainer = document.getElementById('logoContainer');
+            const systemTitleBox = document.getElementById('systemTitleBox');
+            const sidebarFooterInfo = document.getElementById('sidebarFooterInfo');
+            const navTexts = document.querySelectorAll('.nav-text');
+            const navIcons = document.querySelectorAll('.nav-icon');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            if (isSidebarCollapsed) {
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-20');
+                mainWrapper.classList.remove('md:ml-64');
+                mainWrapper.classList.add('md:ml-20');
+
+                logoContainer.classList.remove('w-16', 'h-16');
+                logoContainer.classList.add('w-11', 'h-11', 'p-1.5');
+                systemTitleBox.classList.add('hidden');
+                sidebarFooterInfo.classList.add('hidden');
+
+                navTexts.forEach(el => el.classList.add('hidden'));
+                navItems.forEach(el => el.classList.add('justify-center', 'px-0'));
+                navIcons.forEach(el => {
+                    el.classList.remove('text-xl');
+                    el.classList.add('text-2xl');
+                });
+            } else {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-64');
+                mainWrapper.classList.remove('md:ml-20');
+                mainWrapper.classList.add('md:ml-64');
+
+                logoContainer.classList.remove('w-11', 'h-11', 'p-1.5');
+                logoContainer.classList.add('w-16', 'h-16');
+                systemTitleBox.classList.remove('hidden');
+                sidebarFooterInfo.classList.remove('hidden');
+
+                navTexts.forEach(el => el.classList.remove('hidden'));
+                navItems.forEach(el => el.classList.remove('justify-center', 'px-0'));
+                navIcons.forEach(el => {
+                    el.classList.remove('text-2xl');
+                    el.classList.add('text-xl');
+                });
+            }
+        }
+
+        // =========================================================================
+        // 4. ระบบนำทาง (SPA Navigation)
+        // =========================================================================
+        const pageTitles = {
+            dashboard: 'แดชบอร์ดภาพรวมระบบ',
+            products: 'จัดการสินค้าและสต็อกร้านบัวแบ้',
+            admin: 'บันทึกข้อมูลผู้ดูแลระบบ (Admin)',
+            staff: 'บันทึกข้อมูลครู / ผู้ดูแลร้านค้า',
+            evaluation: 'บันทึกข้อมูลการประเมินร้านบัวแบ้'
+        };
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            document.getElementById('pageTitle').textContent = pageTitles[pageId] || 'ร้านบัวแบ้';
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.page === pageId) {
+                    btn.classList.add('bg-white/20', 'text-white', 'shadow-xs');
+                } else {
+                    btn.classList.remove('bg-white/20', 'text-white', 'shadow-xs');
+                }
+            });
+
+            if (pageId === 'dashboard') {
+                renderCharts();
+            } else if (pageId === 'products') {
+                renderTable();
+            }
+
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    toggleMobileSidebar();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. Chart.js (Destroy Instance เดิมก่อนสร้างใหม่เสมอเพื่อป้องกัน Memory Leak)
+        // =========================================================================
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        function renderCharts() {
+            document.getElementById('dashTotalProducts').textContent = `${productsData.length} รายการ`;
+
+            const barCtx = document.getElementById('salesBarChart').getContext('2d');
+            if (barChartInstance) {
+                barChartInstance.destroy();
+            }
+            barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+                    datasets: [{
+                        label: 'ยอดขายรายเดือน (บาท)',
+                        data: [32500, 38900, 29400, 15200, 41200, 45800, 43900, 47100, 39800, 22400, 46500, 48950],
+                        backgroundColor: 'rgba(124, 58, 237, 0.75)',
+                        borderColor: 'rgba(124, 58, 237, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const doughnutCtx = document.getElementById('categoryDoughnutChart').getContext('2d');
+            if (doughnutChartInstance) {
+                doughnutChartInstance.destroy();
+            }
+            doughnutChartInstance = new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['เครื่องเขียน', 'สมุดและหนังสือ', 'เครื่องดื่มและขนม', 'เครื่องแบบนักเรียน', 'ของใช้ทั่วไป'],
+                    datasets: [{
+                        data: [42, 24, 18, 10, 6],
+                        backgroundColor: [
+                            '#6366f1',
+                            '#a855f7',
+                            '#ec4899',
+                            '#f59e0b',
+                            '#10b981'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Prompt', size: 11 },
+                                padding: 12
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 6. Tailwind DataTables (Search, Sort, Pagination, Modal CRUD)
+        // =========================================================================
+        function handleTableSearch() {
+            const keyword = document.getElementById('tableSearchInput').value.toLowerCase().trim();
+            filteredProducts = productsData.filter(item =>
+                item.code.toLowerCase().includes(keyword) ||
+                item.name.toLowerCase().includes(keyword) ||
+                item.category.toLowerCase().includes(keyword)
+            );
+            currentPage = 1;
+            renderTable();
+        }
+
+        function sortTable(column) {
+            if (sortColumn === column) {
+                sortAsc = !sortAsc;
+            } else {
+                sortColumn = column;
+                sortAsc = true;
+            }
+
+            filteredProducts.sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+                if (typeof valA === 'string') {
+                    return sortAsc ? valA.localeCompare(valB, 'th') : valB.localeCompare(valA, 'th');
+                }
+                return sortAsc ? valA - valB : valB - valA;
+            });
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('productTableBody');
+            const totalItems = filteredProducts.length;
+            const totalPages = Math.ceil(totalItems / rowsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * rowsPerPage;
+            const endIdx = Math.min(startIdx + rowsPerPage, totalItems);
+            const pageItems = filteredProducts.slice(startIdx, endIdx);
+
+            tbody.innerHTML = '';
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูลสินค้าที่ค้นหา</td></tr>`;
+            } else {
+                pageItems.forEach((item) => {
+                    const realIndex = productsData.findIndex(p => p.code === item.code);
+                    const stockBadge = item.stock > 50
+                        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">${item.stock} ชิ้น</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">${item.stock} ชิ้น</span>`;
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-purple-50/40 transition-colors">
+                            <td class="py-2.5 px-3 font-semibold text-indigo-700">${item.code}</td>
+                            <td class="py-2.5 px-3 font-medium text-slate-800">${item.name}</td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${item.category}</span></td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800">${Number(item.price).toFixed(2)}</td>
+                            <td class="py-2.5 px-3">${stockBadge}</td>
+                            <td class="py-2.5 px-3 text-center">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="openProductModal(${realIndex})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="แก้ไข">
+                                        <span class="material-icons text-base">edit</span>
+                                    </button>
+                                    <button onclick="deleteProduct(${realIndex})" class="p-1 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="ลบ">
+                                        <span class="material-icons text-base">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Update Entries Info
+            const showFrom = totalItems === 0 ? 0 : startIdx + 1;
+            document.getElementById('tableEntriesInfo').textContent = `Showing ${showFrom} to ${endIdx} of ${totalItems} entries`;
+
+            // Render Pagination Buttons
+            const paginationDiv = document.getElementById('tablePagination');
+            paginationDiv.innerHTML = '';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = 'Previous';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.className = `px-2.5 py-1 rounded-lg border border-slate-200 ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'hover:bg-slate-100 text-slate-700'}`;
+            prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderTable(); } };
+            paginationDiv.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.className = `px-2.5 py-1 rounded-lg font-medium transition-colors ${i === currentPage ? 'bg-purple-600 text-white' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}`;
+                pageBtn.onclick = () => { currentPage = i; renderTable(); };
+                paginationDiv.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.className = `px-2.5 py-1 rounded-lg border border-slate-200 ${currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'hover:bg-slate-100 text-slate-700'}`;
+            nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderTable(); } };
+            paginationDiv.appendChild(nextBtn);
+        }
+
+        function openProductModal(index = -1) {
+            const modal = document.getElementById('productModal');
+            const title = document.getElementById('productModalTitle');
+            document.getElementById('editProductIndex').value = index;
+
+            if (index >= 0) {
+                const item = productsData[index];
+                title.textContent = 'แก้ไขข้อมูลสินค้า';
+                document.getElementById('prodCode').value = item.code;
+                document.getElementById('prodName').value = item.name;
+                document.getElementById('prodCategory').value = item.category;
+                document.getElementById('prodPrice').value = item.price;
+                document.getElementById('prodStock').value = item.stock;
+            } else {
+                title.textContent = 'เพิ่มข้อมูลสินค้าใหม่';
+                document.getElementById('productModalForm').reset();
+                document.getElementById('prodCode').value = `BB-${String(productsData.length + 1).padStart(3, '0')}`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editProductIndex').value, 10);
+            const newItem = {
+                code: document.getElementById('prodCode').value.trim(),
+                name: document.getElementById('prodName').value.trim(),
+                category: document.getElementById('prodCategory').value,
+                price: parseFloat(document.getElementById('prodPrice').value),
+                stock: parseInt(document.getElementById('prodStock').value, 10)
+            };
+
+            if (index >= 0) {
+                productsData[index] = newItem;
+            } else {
+                productsData.unshift(newItem);
+            }
+
+            closeProductModal();
+            handleTableSearch();
+            Swal.fire({
+                icon: 'success',
+                title: 'บันทึกสำเร็จ!',
+                text: index >= 0 ? 'อัปเดตข้อมูลสินค้าเรียบร้อยแล้ว' : 'เพิ่มสินค้าใหม่เข้าสู่รายการเรียบร้อยแล้ว',
+                timer: 1800,
+                showConfirmButton: false
+            });
+        }
+
+        function deleteProduct(index) {
+            Swal.fire({
+                title: 'ยืนยันการลบข้อมูล?',
+                text: `คุณต้องการลบ "${productsData[index].name}" ใช่หรือไม่?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'ใช่, ลบเลย',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    productsData.splice(index, 1);
+                    handleTableSearch();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ลบข้อมูลเรียบร้อย',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // 7. ส่งข้อมูลฟอร์มไปยัง Google Sheets แบบ JSONP
+        // =========================================================================
+        function submitFormToSheets(event, formType) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+
+            params.append('sheetId', SHEET_ID);
+            params.append('type', formType);
+            for (const [key, value] of formData.entries()) {
+                params.append(key, value);
+            }
+
+            Swal.fire({
+                title: 'กำลังบันทึกข้อมูล...',
+                text: 'กรุณารอสักครู่ ระบบกำลังส่งข้อมูลไปยัง Google Sheets',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // ตรวจสอบว่าผู้ใช้ตั้งค่า URL หรือยัง
+            if (APPS_SCRIPT_URL.includes("ระบุ_URL")) {
+                setTimeout(() => {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'ยังไม่ได้ตั้งค่า App Script URL',
+                        html: 'กรุณาระบุค่า <b>APPS_SCRIPT_URL</b> และ <b>SHEET_ID</b> ในโค้ด JavaScript ก่อนใช้งานจริง (ขณะนี้เป็นการจำลองการทำงาน)',
+                        confirmButtonColor: '#7c3aed'
+                    });
+                }, 800);
+                return;
+            }
+
+            // สร้าง Callback Function สำหรับ JSONP
+            const callbackName = 'jsonpCallback_' + Date.now();
+            window[callbackName] = function(response) {
+                delete window[callbackName];
+                const scriptTag = document.getElementById(callbackName);
+                if (scriptTag) scriptTag.remove();
+
+                if (response && response.status === 'success') {
+                    form.reset();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกข้อมูลสำเร็จ!',
+                        text: response.message || 'จัดเก็บข้อมูลลง Google Sheets เรียบร้อยแล้ว',
+                        confirmButtonColor: '#7c3aed'
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: (response && response.message) || 'ไม่สามารถบันทึกข้อมูลได้'
+                    });
+                }
+            };
+
+            params.append('callback', callbackName);
+            const script = document.createElement('script');
+            script.id = callbackName;
+            script.src = `${APPS_SCRIPT_URL}?${params.toString()}`;
+            script.onerror = function() {
+                delete window[callbackName];
+                script.remove();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'การเชื่อมต่อล้มเหลว',
+                    text: 'ไม่สามารถติดต่อ Google Apps Script ได้ กรุณาตรวจสอบ URL หรือสิทธิ์การเข้าถึง Web App'
+                });
+            };
+            document.body.appendChild(script);
+        }
+
+        // =========================================================================
+        // 8. Profile Dropdown & User Actions
+        // =========================================================================
+        function toggleProfileDropdown() {
+            document.getElementById('profileDropdown').classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.relative')) {
+                document.getElementById('profileDropdown').classList.add('hidden');
+            }
+        });
+
+        function openEditProfileModal() {
+            toggleProfileDropdown();
+            Swal.fire({
+                title: 'แก้ไขชื่อผู้ใช้งาน',
+                input: 'text',
+                inputValue: document.getElementById('topUserName').textContent,
+                showCancelButton: true,
+                confirmButtonText: 'บันทึก',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#7c3aed'
+            }).then((res) => {
+                if (res.isConfirmed && res.value.trim() !== '') {
+                    document.getElementById('topUserName').textContent = res.value.trim();
+                    Swal.fire({ icon: 'success', title: 'อัปเดตโปรไฟล์สำเร็จ', timer: 1400, showConfirmButton: false });
+                }
+            });
+        }
+
+        function handleLogout() {
+            toggleProfileDropdown();
+            Swal.fire({
+                title: 'ออกจากระบบ?',
+                text: 'คุณต้องการออกจากระบบบริหารจัดการร้านบัวแบ้ใช่หรือไม่?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'ออกจากระบบ',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#e11d48'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    Swal.fire({ icon: 'success', title: 'ออกจากระบบเรียบร้อย', timer: 1400, showConfirmButton: false });
+                }
+            });
+        }
+
+        // เริ่มต้นโหลดหน้าแรก (Dashboard)
+        window.addEventListener('DOMContentLoaded', () => {
+            navigate('dashboard');
+        });
+    </script>
+</body>
+</html>
